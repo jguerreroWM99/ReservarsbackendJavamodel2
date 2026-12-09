@@ -1,0 +1,103 @@
+package prueba.com.example.proyectoreserva.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import prueba.com.example.proyectoreserva.dto.request.UsuarioRequestDTO;
+import prueba.com.example.proyectoreserva.dto.response.UsuarioResponseDTO;
+import prueba.com.example.proyectoreserva.exception.BusinessException;
+import prueba.com.example.proyectoreserva.model.UsuarioModel;
+import prueba.com.example.proyectoreserva.repository.UsuarioRepository;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+
+    public List<UsuarioResponseDTO> listarTodos() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(this::convertirADTO)
+                .collect(Collectors.toList());
+    }
+
+    public UsuarioResponseDTO obtenerPorId(Long id) {
+        UsuarioModel usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+        return convertirADTO(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO crear(UsuarioRequestDTO request) {
+        if (usuarioRepository.existsByUsername(request.getUsername())) {
+            throw new BusinessException("El nombre de usuario ya está en uso");
+        }
+        if (usuarioRepository.existsByNumeroDocumento(request.getNumeroDocumento())) {
+            throw new BusinessException("Ya existe un usuario con ese número de documento");
+        }
+        if (usuarioRepository.existsByEmail(request.getEmail())) {
+            throw new BusinessException("El correo electrónico ya está registrado");
+        }
+
+        UsuarioModel usuario = new UsuarioModel();
+        usuario.setTipoDocumento(request.getTipoDocumento());
+        usuario.setNumeroDocumento(request.getNumeroDocumento());
+        usuario.setNombres(request.getNombres());
+        usuario.setApellidos(request.getApellidos());
+        usuario.setFechaNacimiento(request.getFechaNacimiento());
+        usuario.setEmail(request.getEmail());
+        usuario.setUsername(request.getUsername());
+        usuario.setPassword(request.getPassword());
+        usuario.setRol(request.getRol() != null ? request.getRol().toUpperCase() : "RECEPCIONISTA");
+        usuario.setActivo(true);
+
+        return convertirADTO(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponseDTO actualizar(Long id, UsuarioRequestDTO request) {
+        UsuarioModel usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+
+        usuario.setTipoDocumento(request.getTipoDocumento());
+        usuario.setNumeroDocumento(request.getNumeroDocumento());
+        usuario.setNombres(request.getNombres());
+        usuario.setApellidos(request.getApellidos());
+        usuario.setFechaNacimiento(request.getFechaNacimiento());
+        usuario.setEmail(request.getEmail());
+        usuario.setRol(request.getRol().toUpperCase());
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            usuario.setPassword(request.getPassword());
+        }
+
+        return convertirADTO(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public void cambiarEstado(Long id, Boolean activo) {
+        UsuarioModel usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+        usuario.setActivo(activo);
+        usuarioRepository.save(usuario);
+    }
+
+    private UsuarioResponseDTO convertirADTO(UsuarioModel model) {
+        UsuarioResponseDTO dto = new UsuarioResponseDTO();
+        dto.setId(model.getId());
+        dto.setTipoDocumento(model.getTipoDocumento());
+        dto.setNumeroDocumento(model.getNumeroDocumento());
+        dto.setNombres(model.getNombres());
+        dto.setApellidos(model.getApellidos());
+        dto.setFechaNacimiento(model.getFechaNacimiento());
+        dto.setEmail(model.getEmail());
+        dto.setUsername(model.getUsername());
+        dto.setRol(model.getRol());
+        dto.setActivo(model.getActivo());
+        return dto;
+    }
+}

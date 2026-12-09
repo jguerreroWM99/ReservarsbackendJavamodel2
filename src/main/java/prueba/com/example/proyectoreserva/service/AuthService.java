@@ -1,0 +1,57 @@
+package prueba.com.example.proyectoreserva.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import prueba.com.example.proyectoreserva.dto.request.LoginRequestDTO;
+import prueba.com.example.proyectoreserva.dto.request.RestablecerPasswordRequestDTO;
+import prueba.com.example.proyectoreserva.dto.response.LoginResponseDTO;
+import prueba.com.example.proyectoreserva.exception.BusinessException;
+import prueba.com.example.proyectoreserva.model.UsuarioModel;
+import prueba.com.example.proyectoreserva.repository.UsuarioRepository;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UsuarioRepository usuarioRepository;
+
+    public LoginResponseDTO login(LoginRequestDTO request) {
+        UsuarioModel usuario = usuarioRepository.findByUsernameAndActivoTrue(request.getUsername())
+                .orElseThrow(() -> new BusinessException("Usuario no encontrado o inactivo"));
+
+        if (!usuario.getPassword().equals(request.getPassword())) {
+            throw new BusinessException("Contraseña incorrecta");
+        }
+
+        return new LoginResponseDTO(
+                usuario.getId(),
+                usuario.getNombres(),
+                usuario.getApellidos(),
+                usuario.getUsername(),
+                usuario.getRol(),
+                "Inicio de sesión exitoso"
+        );
+    }
+
+    @Transactional
+    public String restablecerPassword(RestablecerPasswordRequestDTO request) {
+        UsuarioModel usuario = usuarioRepository
+                .findByTipoDocumentoAndNumeroDocumentoAndFechaNacimientoAndEmail(
+                        request.getTipoDocumento(),
+                        request.getNumeroDocumento(),
+                        request.getFechaNacimiento(),
+                        request.getEmail()
+                )
+                .orElseThrow(() -> new BusinessException("Los datos ingresados no coinciden con ningún usuario registrado"));
+
+        if (!Boolean.TRUE.equals(usuario.getActivo())) {
+            throw new BusinessException("La cuenta se encuentra inactiva. Contacte al administrador");
+        }
+
+        usuario.setPassword(request.getNuevaPassword());
+        usuarioRepository.save(usuario);
+
+        return "Contraseña restablecida correctamente";
+    }
+}
