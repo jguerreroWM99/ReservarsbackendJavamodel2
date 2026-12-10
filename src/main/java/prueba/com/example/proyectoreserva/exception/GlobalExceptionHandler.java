@@ -2,6 +2,7 @@ package prueba.com.example.proyectoreserva.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -33,4 +34,14 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity handleValidationErrors(MethodArgumentNotValidException ex) {
+            String primerError = ex.getBindingResult().getFieldErrors().stream()
+                    .map(error -> error.getDefaultMessage())
+                    .findFirst()
+                    .orElse("Datos de entrada inválidos");
+
+            return ResponseEntity.badRequest().body(Map.of("mensaje", primerError));
+        }
 }

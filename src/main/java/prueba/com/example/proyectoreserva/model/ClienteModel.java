@@ -24,9 +24,8 @@ public class ClienteModel {
     @Column(nullable = false, length = 100)
     private String apellidos;
 
-    @Column(length = 50)
-    private String nacionalidad = "PERUANA";
-
     @Column(length = 20)
     private String telefono;
+
+    private String email;
 }

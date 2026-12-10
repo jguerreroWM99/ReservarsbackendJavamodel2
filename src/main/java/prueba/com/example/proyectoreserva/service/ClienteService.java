@@ -40,6 +40,9 @@ public class ClienteService {
                     if (request.getTelefono() != null) {
                         existente.setTelefono(request.getTelefono());
                     }
+                    if (request.getEmail() != null && !request.getEmail().isBlank()) {
+                        existente.setEmail(request.getEmail());
+                    }
                     return clienteRepository.save(existente);
                 })
                 .orElseGet(() -> {
@@ -48,8 +51,8 @@ public class ClienteService {
                     nuevo.setNumeroDocumento(request.getNumeroDocumento());
                     nuevo.setNombres(request.getNombres());
                     nuevo.setApellidos(request.getApellidos());
-                    nuevo.setNacionalidad(request.getNacionalidad() != null ? request.getNacionalidad() : "PERUANA");
                     nuevo.setTelefono(request.getTelefono());
+                    nuevo.setEmail(request.getEmail());
                     return clienteRepository.save(nuevo);
                 });
     }
@@ -62,8 +65,8 @@ public class ClienteService {
         dto.setNumeroDocumento(model.getNumeroDocumento());
         dto.setNombres(model.getNombres());
         dto.setApellidos(model.getApellidos());
-        dto.setNacionalidad(model.getNacionalidad());
         dto.setTelefono(model.getTelefono());
+        dto.setEmail(model.getEmail());
         return dto;
     }
 }

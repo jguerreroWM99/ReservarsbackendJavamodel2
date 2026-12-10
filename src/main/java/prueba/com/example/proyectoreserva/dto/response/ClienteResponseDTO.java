@@ -9,6 +9,6 @@ public class ClienteResponseDTO {
     private String numeroDocumento;
     private String nombres;
     private String apellidos;
-    private String nacionalidad;
     private String telefono;
+    private String email;
 }

@@ -1,15 +1,30 @@
 package prueba.com.example.proyectoreserva.dto.request;
 
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
 public class HabitacionRequestDTO {
+
+    @NotBlank(message = "El número de habitación es obligatorio")
     private String numero;
+
+    @NotBlank(message = "El tipo de habitación es obligatorio")
     private String tipo;
+
+    @Positive(message = "El precio por bloque de horas debe ser mayor a 0")
     private BigDecimal precioBloqueHoras;
+
+    @Min(value = 1, message = "Las horas base deben ser al menos 1")
     private Integer horasBase;
+
+    @PositiveOrZero(message = "El precio por hora adicional no puede ser negativo")
     private BigDecimal precioHoraAdicional;
+
+    @NotNull(message = "El precio por noche es obligatorio")
+    @Positive(message = "El precio por noche debe ser mayor a 0")
     private BigDecimal precioNoche;
+
     private String estado;
 }

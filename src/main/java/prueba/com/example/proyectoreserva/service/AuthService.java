@@ -18,7 +18,7 @@ public class AuthService {
 
     public LoginResponseDTO login(LoginRequestDTO request) {
         UsuarioModel usuario = usuarioRepository.findByUsernameAndActivoTrue(request.getUsername())
-                .orElseThrow(() -> new BusinessException("Usuario no encontrado o inactivo"));
+                .orElseThrow(() -> new BusinessException("Usuario no encontrado"));
 
         if (!usuario.getPassword().equals(request.getPassword())) {
             throw new BusinessException("Contraseña incorrecta");
