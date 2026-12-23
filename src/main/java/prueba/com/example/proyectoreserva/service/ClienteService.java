@@ -8,7 +8,11 @@ import prueba.com.example.proyectoreserva.dto.response.ClienteResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.model.ClienteModel;
 import prueba.com.example.proyectoreserva.repository.ClienteRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -68,5 +72,12 @@ public class ClienteService {
         dto.setTelefono(model.getTelefono());
         dto.setEmail(model.getEmail());
         return dto;
+    }
+    public PageResponseDTO<ClienteResponseDTO> listarPaginado(int page, int size, String buscar) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        String buscarFiltro = (buscar != null && !buscar.isBlank()) ? buscar.trim() : null;
+
+        Page<ClienteModel> resultado = clienteRepository.buscarPaginado(buscarFiltro, pageable);
+        return PageResponseDTO.from(resultado.map(this::convertirADTO));
     }
 }

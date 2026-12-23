@@ -8,9 +8,15 @@ import prueba.com.example.proyectoreserva.dto.response.HabitacionResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.model.HabitacionModel;
 import prueba.com.example.proyectoreserva.repository.HabitacionRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -90,5 +96,30 @@ public class HabitacionService {
         dto.setPrecioNoche(model.getPrecioNoche());
         dto.setEstado(model.getEstado());
         return dto;
+    }
+    public PageResponseDTO<HabitacionResponseDTO> listarPaginado(int page, int size, String estado) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("numero").ascending());
+        Page<HabitacionModel> resultado;
+
+        if (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado)) {
+            resultado = habitacionRepository.findByEstado(estado.toUpperCase(), pageable);
+        } else {
+            resultado = habitacionRepository.findAll(pageable);
+        }
+
+        return PageResponseDTO.from(resultado.map(this::convertirADTO));
+    }
+    public Map<String, Long> obtenerConteoEstados() {
+        long disponibles = habitacionRepository.countByEstado("DISPONIBLE");
+        long ocupadas = habitacionRepository.countByEstado("OCUPADA");
+        long limpieza = habitacionRepository.countByEstado("LIMPIEZA");
+        long todas = habitacionRepository.count();
+
+        Map<String, Long> conteo = new HashMap<>();
+        conteo.put("todas", todas);
+        conteo.put("disponibles", disponibles);
+        conteo.put("ocupadas", ocupadas);
+        conteo.put("limpieza", limpieza);
+        return conteo;
     }
 }

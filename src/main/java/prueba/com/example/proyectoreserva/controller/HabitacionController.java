@@ -1,15 +1,18 @@
 package prueba.com.example.proyectoreserva.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.HabitacionRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.HabitacionResponseDTO;
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.service.HabitacionService;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/habitaciones")
@@ -23,15 +26,28 @@ public class HabitacionController {
         return ResponseEntity.ok(habitacionService.listarTodas());
     }
 
+    @GetMapping("/paginado")
+    public ResponseEntity<PageResponseDTO<HabitacionResponseDTO>> listarPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size,
+            @RequestParam(required = false) String estado) {
+        return ResponseEntity.ok(habitacionService.listarPaginado(page, size, estado));
+    }
+
     @GetMapping("/estado/{estado}")
     public ResponseEntity<List<HabitacionResponseDTO>> listarPorEstado(@PathVariable String estado) {
         return ResponseEntity.ok(habitacionService.listarPorEstado(estado));
     }
 
+    @GetMapping("/conteo-estados")
+    public ResponseEntity obtenerConteoEstados() {
+        return ResponseEntity.ok(habitacionService.obtenerConteoEstados());
+    }
+
     @PostMapping
     public ResponseEntity<HabitacionResponseDTO> crear(
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
-            @RequestBody HabitacionRequestDTO request) {
+            @Valid @RequestBody HabitacionRequestDTO request) {
         if (!"ADMIN".equalsIgnoreCase(rol)) {
             throw new BusinessException("Acceso denegado: solo un ADMIN puede crear habitaciones");
         }
@@ -42,7 +58,7 @@ public class HabitacionController {
     public ResponseEntity<HabitacionResponseDTO> actualizar(
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
-            @RequestBody HabitacionRequestDTO request) {
+            @Valid @RequestBody HabitacionRequestDTO request) {
         if (!"ADMIN".equalsIgnoreCase(rol)) {
             throw new BusinessException("Acceso denegado: solo un ADMIN puede modificar tarifas o habitaciones");
         }

@@ -13,7 +13,11 @@ import prueba.com.example.proyectoreserva.model.UsuarioModel;
 import prueba.com.example.proyectoreserva.repository.HabitacionRepository;
 import prueba.com.example.proyectoreserva.repository.ReservaRepository;
 import prueba.com.example.proyectoreserva.repository.UsuarioRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -159,5 +163,16 @@ public class ReservaService {
         dto.setMetodoPago(model.getMetodoPago());
         dto.setEstado(model.getEstado());
         return dto;
+    }
+    public PageResponseDTO<ReservaResponseDTO> listarPaginado(int page, int size, String estado, String buscar) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("fechaHoraEntrada").descending());
+
+        String estadoFiltro = (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado))
+                ? estado.toUpperCase()
+                : null;
+        String buscarFiltro = (buscar != null && !buscar.isBlank()) ? buscar.trim() : null;
+
+        Page<ReservaModel> resultado = reservaRepository.buscarPaginado(estadoFiltro, buscarFiltro, pageable);
+        return PageResponseDTO.from(resultado.map(this::convertirADTO));
     }
 }

@@ -1,5 +1,6 @@
 package prueba.com.example.proyectoreserva.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -7,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.ReservaRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.ReservaResponseDTO;
 import prueba.com.example.proyectoreserva.service.ReservaService;
-
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -29,7 +30,7 @@ public class ReservaController {
     }
 
     @PostMapping("/ingreso")
-    public ResponseEntity<ReservaResponseDTO> registrarIngreso(@RequestBody ReservaRequestDTO request) {
+    public ResponseEntity<ReservaResponseDTO> registrarIngreso(@Valid @RequestBody ReservaRequestDTO request) {
         return new ResponseEntity<>(reservaService.registrarIngreso(request), HttpStatus.CREATED);
     }
 
@@ -38,5 +39,13 @@ public class ReservaController {
             @PathVariable Long id,
             @RequestParam(required = false) BigDecimal montoExtraManual) {
         return ResponseEntity.ok(reservaService.finalizarEstadia(id, montoExtraManual));
+    }
+    @GetMapping("/paginado")
+    public ResponseEntity<PageResponseDTO<ReservaResponseDTO>> listarPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false) String buscar) {
+        return ResponseEntity.ok(reservaService.listarPaginado(page, size, estado, buscar));
     }
 }

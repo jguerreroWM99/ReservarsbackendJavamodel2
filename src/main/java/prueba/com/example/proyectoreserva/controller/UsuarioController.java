@@ -1,5 +1,6 @@
 package prueba.com.example.proyectoreserva.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -8,7 +9,7 @@ import prueba.com.example.proyectoreserva.dto.request.UsuarioRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.UsuarioResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.service.UsuarioService;
-
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.util.List;
 
 @RestController
@@ -27,9 +28,16 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDTO> obtenerPorId(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.obtenerPorId(id));
     }
+    @GetMapping("/paginado")
+    public ResponseEntity<PageResponseDTO<UsuarioResponseDTO>> listarPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String buscar) {
+        return ResponseEntity.ok(usuarioService.listarPaginado(page, size, buscar));
+    }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> crear(
+    public ResponseEntity<UsuarioResponseDTO> crear(@Valid
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @RequestBody UsuarioRequestDTO request) {
         validarAdmin(rol);
@@ -37,7 +45,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> actualizar(
+    public ResponseEntity<UsuarioResponseDTO> actualizar(@Valid
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
             @RequestBody UsuarioRequestDTO request) {

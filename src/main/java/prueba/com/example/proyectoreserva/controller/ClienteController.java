@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.response.ClienteResponseDTO;
 import prueba.com.example.proyectoreserva.service.ClienteService;
-
+import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.util.List;
 
 @RestController
@@ -23,5 +23,12 @@ public class ClienteController {
     @GetMapping("/documento/{numeroDocumento}")
     public ResponseEntity<ClienteResponseDTO> buscarPorDocumento(@PathVariable String numeroDocumento) {
         return ResponseEntity.ok(clienteService.buscarPorDocumento(numeroDocumento));
+    }
+    @GetMapping("/paginado")
+    public ResponseEntity<PageResponseDTO<ClienteResponseDTO>> listarPaginado(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String buscar) {
+        return ResponseEntity.ok(clienteService.listarPaginado(page, size, buscar));
     }
 }
