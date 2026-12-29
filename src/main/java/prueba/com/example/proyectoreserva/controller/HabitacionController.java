@@ -46,22 +46,14 @@ public class HabitacionController {
 
     @PostMapping
     public ResponseEntity<HabitacionResponseDTO> crear(
-            @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @Valid @RequestBody HabitacionRequestDTO request) {
-        if (!"ADMIN".equalsIgnoreCase(rol)) {
-            throw new BusinessException("Acceso denegado: solo un ADMIN puede crear habitaciones");
-        }
         return new ResponseEntity<>(habitacionService.crear(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<HabitacionResponseDTO> actualizar(
-            @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
             @Valid @RequestBody HabitacionRequestDTO request) {
-        if (!"ADMIN".equalsIgnoreCase(rol)) {
-            throw new BusinessException("Acceso denegado: solo un ADMIN puede modificar tarifas o habitaciones");
-        }
         return ResponseEntity.ok(habitacionService.actualizar(id, request));
     }
 

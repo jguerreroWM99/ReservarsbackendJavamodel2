@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 import prueba.com.example.proyectoreserva.dto.request.ReservaRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.ReservaResponseDTO;
 import prueba.com.example.proyectoreserva.service.ReservaService;
@@ -30,8 +31,10 @@ public class ReservaController {
     }
 
     @PostMapping("/ingreso")
-    public ResponseEntity<ReservaResponseDTO> registrarIngreso(@Valid @RequestBody ReservaRequestDTO request) {
-        return new ResponseEntity<>(reservaService.registrarIngreso(request), HttpStatus.CREATED);
+    public ResponseEntity<ReservaResponseDTO> registrarIngreso(
+            @Valid @RequestBody ReservaRequestDTO request,
+            Authentication autenticacion) {
+        return new ResponseEntity<>(reservaService.registrarIngreso(request, autenticacion.getName()), HttpStatus.CREATED);
     }
 
     @PatchMapping("/{id}/finalizar")

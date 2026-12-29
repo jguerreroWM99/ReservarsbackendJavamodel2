@@ -17,13 +17,14 @@ public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     public LoginResponseDTO login(LoginRequestDTO request) {
         UsuarioModel usuario = usuarioRepository.findByUsernameAndActivoTrue(request.getUsername())
-                .orElseThrow(() -> new BusinessException("Usuario no encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuario o contraseña incorrectos"));
 
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
-            throw new BusinessException("Contraseña incorrecta");
+            throw new BusinessException("Usuario o contraseña incorrectos");
         }
 
         return new LoginResponseDTO(
@@ -32,7 +33,8 @@ public class AuthService {
                 usuario.getApellidos(),
                 usuario.getUsername(),
                 usuario.getRol(),
-                "Inicio de sesión exitoso"
+                "Inicio de sesión exitoso",
+                tokenService.generar(usuario)
         );
     }
 

@@ -15,4 +15,5 @@ public class LoginResponseDTO {
     private String username;
     private Rol rol;
     private String mensaje;
+    private String token;
 }

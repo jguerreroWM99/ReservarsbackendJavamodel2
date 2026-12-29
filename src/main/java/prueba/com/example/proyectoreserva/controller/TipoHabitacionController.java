@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.TipoHabitacionRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.TipoHabitacionResponseDTO;
-import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.model.TipoHabitacionModel;
 import prueba.com.example.proyectoreserva.service.TipoHabitacionService;
 
@@ -29,9 +28,7 @@ public class TipoHabitacionController {
     }
 
     @GetMapping("/todos")
-    public ResponseEntity<List<TipoHabitacionResponseDTO>> listarTodos(
-            @RequestHeader(value = "X-Rol", required = false) String rol) {
-        validarAdmin(rol);
+    public ResponseEntity<List<TipoHabitacionResponseDTO>> listarTodos() {
         List<TipoHabitacionResponseDTO> lista = tipoHabitacionService.listarTodos()
                 .stream()
                 .map(this::convertirADTO)
@@ -41,37 +38,24 @@ public class TipoHabitacionController {
 
     @PostMapping
     public ResponseEntity<TipoHabitacionResponseDTO> crear(
-            @RequestHeader(value = "X-Rol", required = false) String rol,
             @Valid @RequestBody TipoHabitacionRequestDTO request) {
-        validarAdmin(rol);
         TipoHabitacionModel creado = tipoHabitacionService.crear(request.getNombre());
         return ResponseEntity.status(HttpStatus.CREATED).body(convertirADTO(creado));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<TipoHabitacionResponseDTO> actualizar(
-            @RequestHeader(value = "X-Rol", required = false) String rol,
             @PathVariable Long id,
             @Valid @RequestBody TipoHabitacionRequestDTO request) {
-        validarAdmin(rol);
         boolean activo = request.getActivo() != null ? request.getActivo() : true;
         TipoHabitacionModel actualizado = tipoHabitacionService.actualizar(id, request.getNombre(), activo);
         return ResponseEntity.ok(convertirADTO(actualizado));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(
-            @RequestHeader(value = "X-Rol", required = false) String rol,
-            @PathVariable Long id) {
-        validarAdmin(rol);
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         tipoHabitacionService.eliminar(id);
         return ResponseEntity.noContent().build();
-    }
-
-    private void validarAdmin(String rol) {
-        if (!"ADMIN".equalsIgnoreCase(rol)) {
-            throw new BusinessException("Acceso denegado: esta acción es exclusiva para administradores");
-        }
     }
 
     private TipoHabitacionResponseDTO convertirADTO(TipoHabitacionModel model) {

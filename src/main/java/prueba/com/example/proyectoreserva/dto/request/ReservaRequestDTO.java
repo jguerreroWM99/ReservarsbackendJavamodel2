@@ -10,9 +10,6 @@ import java.util.List;
 @Data
 public class ReservaRequestDTO {
 
-    @NotNull(message = "El usuario de recepción es obligatorio")
-    private Long usuarioRegistroId;
-
     @NotNull(message = "Debe seleccionar una habitación")
     private Long habitacionId;
 

@@ -55,8 +55,8 @@ public class ReservaService {
     }
 
     @Transactional
-    public ReservaResponseDTO registrarIngreso(ReservaRequestDTO request) {
-        UsuarioModel recepcionista = usuarioRepository.findById(request.getUsuarioRegistroId())
+    public ReservaResponseDTO registrarIngreso(ReservaRequestDTO request, String username) {
+        UsuarioModel recepcionista = usuarioRepository.findByUsernameAndActivoTrue(username)
                 .orElseThrow(() -> new BusinessException("Usuario de recepción no válido"));
 
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(request.getHabitacionId()).orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));

@@ -39,34 +39,22 @@ public class UsuarioController {
 
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> crear(
-            @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @Valid @RequestBody UsuarioRequestDTO request) {
-        validarAdmin(rol);
         return new ResponseEntity<>(usuarioService.crear(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> actualizar(
-            @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
             @Valid @RequestBody UsuarioUpdateRequestDTO request) {
-        validarAdmin(rol);
         return ResponseEntity.ok(usuarioService.actualizar(id, request));
     }
 
     @PatchMapping("/{id}/estado")
     public ResponseEntity<Void> cambiarEstado(
-            @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
             @RequestParam Boolean activo) {
-        validarAdmin(rol);
         usuarioService.cambiarEstado(id, activo);
         return ResponseEntity.noContent().build();
-    }
-
-    private void validarAdmin(String rol) {
-        if (!"ADMIN".equalsIgnoreCase(rol)) {
-            throw new BusinessException("Acceso denegado: solo un ADMIN puede gestionar usuarios");
-        }
     }
 }
