@@ -3,7 +3,9 @@ package prueba.com.example.proyectoreserva.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDate;
-
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import prueba.com.example.proyectoreserva.enums.Rol;
 @Data
 @Entity
 @Table(name = "usuarios")
@@ -37,8 +39,10 @@ public class UsuarioModel {
     @Column(nullable = false, length = 100)
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
-    private String rol; // ADMIN, RECEPCIONISTA
+    private Rol rol;
 
     @Column(nullable = false)
     private Boolean activo = true;

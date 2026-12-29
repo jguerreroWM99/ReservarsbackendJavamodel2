@@ -1,4 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
 import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import prueba.com.example.proyectoreserva.enums.EstadoReserva;
+import prueba.com.example.proyectoreserva.enums.Modalidad;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +44,7 @@ public class ReservaService {
     }
 
     public List<ReservaResponseDTO> listarEnCurso() {
-        return reservaRepository.findByEstado("EN_CURSO")
+        return reservaRepository.findByEstado(EstadoReserva.EN_CURSO)
                 .stream()
                 .map(this::convertirADTO)
                 .collect(Collectors.toList());
@@ -53,7 +56,7 @@ public class ReservaService {
                 .orElseThrow(() -> new BusinessException("Usuario de recepción no válido"));
 
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(request.getHabitacionId()).orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
-        if (!"DISPONIBLE".equalsIgnoreCase(habitacion.getEstado())) {
+        if (habitacion.getEstado() != EstadoHabitacion.DISPONIBLE) {
             throw new BusinessException("La habitación " + habitacion.getNumero() + " no está disponible (Estado: " + habitacion.getEstado() + ")");
         }
 
@@ -67,10 +70,10 @@ public class ReservaService {
         LocalDateTime entrada = LocalDateTime.now();
         LocalDateTime salidaProgramada;
         BigDecimal montoBase;
-        String modalidad = request.getModalidad().toUpperCase();
+        Modalidad modalidad = request.getModalidad();
         int tiempo = (request.getCantidadTiempo() != null && request.getCantidadTiempo() > 0) ? request.getCantidadTiempo() : 1;
 
-        if ("POR_HORAS".equals(modalidad)) {
+        if (modalidad == Modalidad.POR_HORAS) {
             int horasBase = habitacion.getHorasBase();
             int horasTotales = Math.max(tiempo, horasBase);
             salidaProgramada = entrada.plusHours(horasTotales);
@@ -78,12 +81,9 @@ public class ReservaService {
             int horasExtraIniciales = Math.max(0, horasTotales - horasBase);
             BigDecimal costoExtra = habitacion.getPrecioHoraAdicional().multiply(BigDecimal.valueOf(horasExtraIniciales));
             montoBase = habitacion.getPrecioBloqueHoras().add(costoExtra);
-
-        } else if ("POR_NOCHE".equals(modalidad)) {
+        } else {
             salidaProgramada = entrada.plusDays(tiempo).withHour(12).withMinute(0).withSecond(0);
             montoBase = habitacion.getPrecioNoche().multiply(BigDecimal.valueOf(tiempo));
-        } else {
-            throw new BusinessException("Modalidad no válida. Use POR_HORAS o POR_NOCHE");
         }
 
         ReservaModel reserva = new ReservaModel();
@@ -98,10 +98,10 @@ public class ReservaService {
         reserva.setMontoBase(montoBase);
         reserva.setMontoExtra(BigDecimal.ZERO);
         reserva.setTotalPagar(montoBase);
-        reserva.setMetodoPago(request.getMetodoPago() != null ? request.getMetodoPago().toUpperCase() : "EFECTIVO");
-        reserva.setEstado("EN_CURSO");
+        reserva.setMetodoPago(request.getMetodoPago());
+        reserva.setEstado(EstadoReserva.EN_CURSO);
 
-        habitacion.setEstado("OCUPADA");
+        habitacion.setEstado(EstadoHabitacion.OCUPADA);
         habitacionRepository.save(habitacion);
 
         return convertirADTO(reservaRepository.save(reserva));
@@ -112,7 +112,7 @@ public class ReservaService {
         ReservaModel reserva = reservaRepository.findById(reservaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reserva no encontrada"));
 
-        if (!"EN_CURSO".equals(reserva.getEstado())) {
+        if (reserva.getEstado() != EstadoReserva.EN_CURSO) {
             throw new BusinessException("Solo se pueden finalizar reservas que estén EN_CURSO");
         }
         if (montoExtraManual != null && montoExtraManual.signum() < 0) {
@@ -124,7 +124,7 @@ public class ReservaService {
 
         BigDecimal recargoPorTiempo = BigDecimal.ZERO;
         // Tolerancia de 15 minutos antes de cobrar hora adicional en modalidad POR_HORAS
-        if ("POR_HORAS".equals(reserva.getModalidad()) && salidaReal.isAfter(reserva.getFechaHoraSalidaProgramada().plusMinutes(15))) {
+        if (reserva.getModalidad() == Modalidad.POR_HORAS && salidaReal.isAfter(reserva.getFechaHoraSalidaProgramada().plusMinutes(15))) {
             long minutosExcedidos = Duration.between(reserva.getFechaHoraSalidaProgramada(), salidaReal).toMinutes();
             long horasCobrables = (long) Math.ceil(minutosExcedidos / 60.0);
             recargoPorTiempo = reserva.getHabitacion().getPrecioHoraAdicional().multiply(BigDecimal.valueOf(horasCobrables));
@@ -135,11 +135,10 @@ public class ReservaService {
 
         reserva.setMontoExtra(montoExtraTotal);
         reserva.setTotalPagar(reserva.getMontoBase().add(montoExtraTotal));
-        reserva.setEstado("FINALIZADA");
+        reserva.setEstado(EstadoReserva.FINALIZADA);
 
-        // Al salir el huésped, la habitación pasa automáticamente a LIMPIEZA
         HabitacionModel habitacion = reserva.getHabitacion();
-        habitacion.setEstado("LIMPIEZA");
+        habitacion.setEstado(EstadoHabitacion.LIMPIEZA);
         habitacionRepository.save(habitacion);
 
         return convertirADTO(reservaRepository.save(reserva));
@@ -165,15 +164,24 @@ public class ReservaService {
         dto.setEstado(model.getEstado());
         return dto;
     }
+
     public PageResponseDTO<ReservaResponseDTO> listarPaginado(int page, int size, String estado, String buscar) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("fechaHoraEntrada").descending());
 
-        String estadoFiltro = (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado))
-                ? estado.toUpperCase()
+        EstadoReserva estadoFiltro = (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado))
+                ? convertirEstado(estado)
                 : null;
         String buscarFiltro = (buscar != null && !buscar.isBlank()) ? buscar.trim() : null;
 
         Page<ReservaModel> resultado = reservaRepository.buscarPaginado(estadoFiltro, buscarFiltro, pageable);
         return PageResponseDTO.from(resultado.map(this::convertirADTO));
+    }
+
+    private EstadoReserva convertirEstado(String estado) {
+        try {
+            return EstadoReserva.valueOf(estado.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException("Estado no válido: " + estado);
+        }
     }
 }

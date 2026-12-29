@@ -1,6 +1,8 @@
 package prueba.com.example.proyectoreserva.dto.response;
 
 import lombok.Data;
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
+
 import java.math.BigDecimal;
 
 @Data
@@ -12,5 +14,5 @@ public class HabitacionResponseDTO {
     private Integer horasBase;
     private BigDecimal precioHoraAdicional;
     private BigDecimal precioNoche;
-    private String estado;
+    private EstadoHabitacion estado;
 }

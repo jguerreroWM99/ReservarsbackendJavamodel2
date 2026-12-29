@@ -3,6 +3,7 @@ package prueba.com.example.proyectoreserva.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import prueba.com.example.proyectoreserva.enums.Rol;
 import prueba.com.example.proyectoreserva.model.UsuarioModel;
 import prueba.com.example.proyectoreserva.repository.UsuarioRepository;
 
@@ -27,7 +28,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setEmail("admin@admin.com");
             admin.setUsername("admin");
             admin.setPassword("123456");
-            admin.setRol("ADMIN");
+            admin.setRol(Rol.ADMIN);
             admin.setActivo(true);
 
             usuarioRepository.save(admin);

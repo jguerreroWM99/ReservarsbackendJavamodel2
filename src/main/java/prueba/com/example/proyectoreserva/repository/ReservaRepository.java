@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import prueba.com.example.proyectoreserva.model.ReservaModel;
-
+import prueba.com.example.proyectoreserva.enums.EstadoReserva;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -15,11 +15,11 @@ import java.util.Optional;
 @Repository
 public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
 
-    List<ReservaModel> findByEstado(String estado);
+    List<ReservaModel> findByEstado(EstadoReserva estado);
 
-    Optional<ReservaModel> findByHabitacionIdAndEstado(Long habitacionId, String estado);
+    Optional<ReservaModel> findByHabitacionIdAndEstado(Long habitacionId, EstadoReserva estado);
 
-    boolean existsByHabitacionIdAndEstado(Long habitacionId, String estado);
+    boolean existsByHabitacionIdAndEstado(Long habitacionId, EstadoReserva estado);
 
     List<ReservaModel> findByClienteTitularNumeroDocumento(String numeroDocumento);
 
@@ -37,7 +37,7 @@ public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
           )
         """)
     Page<ReservaModel> buscarPaginado(
-            @Param("estado") String estado,
+            @Param("estado") EstadoReserva estado,
             @Param("buscar") String buscar,
             Pageable pageable
     );

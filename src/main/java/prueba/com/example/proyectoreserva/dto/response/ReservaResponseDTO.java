@@ -3,6 +3,9 @@ package prueba.com.example.proyectoreserva.dto.response;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import prueba.com.example.proyectoreserva.enums.EstadoReserva;
+import prueba.com.example.proyectoreserva.enums.MetodoPago;
+import prueba.com.example.proyectoreserva.enums.Modalidad;
 
 @Data
 public class ReservaResponseDTO {
@@ -14,7 +17,7 @@ public class ReservaResponseDTO {
     private ClienteResponseDTO clienteTitular;
     private ClienteResponseDTO acompanante;
 
-    private String modalidad;
+    private Modalidad modalidad;
     private Integer cantidadTiempo;
     private LocalDateTime fechaHoraEntrada;
     private LocalDateTime fechaHoraSalidaProgramada;
@@ -23,6 +26,6 @@ public class ReservaResponseDTO {
     private BigDecimal montoBase;
     private BigDecimal montoExtra;
     private BigDecimal totalPagar;
-    private String metodoPago;
-    private String estado;
+    private MetodoPago metodoPago;
+    private EstadoReserva estado;
 }

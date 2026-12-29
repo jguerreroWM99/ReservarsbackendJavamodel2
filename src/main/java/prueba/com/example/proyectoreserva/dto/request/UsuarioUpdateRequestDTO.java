@@ -2,6 +2,7 @@ package prueba.com.example.proyectoreserva.dto.request;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.time.LocalDate;
+import prueba.com.example.proyectoreserva.enums.Rol;
 
 @Data
 public class UsuarioUpdateRequestDTO {
@@ -27,9 +28,9 @@ public class UsuarioUpdateRequestDTO {
     @Email(message = "El correo electrónico no es válido")
     private String email;
 
-    @NotBlank(message = "El rol es obligatorio")
-    private String rol;
+    @NotNull(message = "El rol es obligatorio")
+    private Rol rol;
 
-    private String password; // opcional: vacío = no cambiarla
+    private String password;
 
 }

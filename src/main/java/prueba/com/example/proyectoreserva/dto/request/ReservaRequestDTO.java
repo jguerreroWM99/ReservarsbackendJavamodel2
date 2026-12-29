@@ -3,6 +3,8 @@ package prueba.com.example.proyectoreserva.dto.request;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import prueba.com.example.proyectoreserva.enums.MetodoPago;
+import prueba.com.example.proyectoreserva.enums.Modalidad;
 
 @Data
 public class ReservaRequestDTO {
@@ -20,12 +22,12 @@ public class ReservaRequestDTO {
     @Valid
     private ClienteRequestDTO acompanante;
 
-    @NotBlank(message = "La modalidad de estadía es obligatoria")
-    private String modalidad; // POR_HORAS, POR_NOCHE
+    @NotNull(message = "La modalidad de estadía es obligatoria")
+    private Modalidad modalidad;
 
     @Min(value = 1, message = "La cantidad de tiempo debe ser al menos 1")
     private Integer cantidadTiempo;
 
-    @NotBlank(message = "El método de pago es obligatorio")
-    private String metodoPago;
+    @NotNull(message = "El método de pago es obligatorio")
+    private MetodoPago metodoPago;
 }

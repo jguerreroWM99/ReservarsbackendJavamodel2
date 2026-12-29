@@ -3,6 +3,7 @@ package prueba.com.example.proyectoreserva.dto.response;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import prueba.com.example.proyectoreserva.enums.Rol;
 
 @Data
 @AllArgsConstructor
@@ -12,6 +13,6 @@ public class LoginResponseDTO {
     private String nombres;
     private String apellidos;
     private String username;
-    private String rol;
+    private Rol rol;
     private String mensaje;
 }

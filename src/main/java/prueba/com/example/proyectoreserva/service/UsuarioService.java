@@ -57,7 +57,7 @@ public class UsuarioService {
         usuario.setEmail(request.getEmail());
         usuario.setUsername(request.getUsername());
         usuario.setPassword(request.getPassword());
-        usuario.setRol(request.getRol() != null ? request.getRol().toUpperCase() : "RECEPCIONISTA");
+        usuario.setRol(request.getRol());
         usuario.setActivo(true);
 
         return convertirADTO(usuarioRepository.save(usuario));
@@ -81,7 +81,7 @@ public class UsuarioService {
         usuario.setApellidos(request.getApellidos());
         usuario.setFechaNacimiento(request.getFechaNacimiento());
         usuario.setEmail(request.getEmail());
-        usuario.setRol(request.getRol().toUpperCase());
+        usuario.setRol(request.getRol());
 
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             usuario.setPassword(request.getPassword());

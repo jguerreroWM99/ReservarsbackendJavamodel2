@@ -3,6 +3,7 @@ package prueba.com.example.proyectoreserva.dto.request;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.time.LocalDate;
+import prueba.com.example.proyectoreserva.enums.Rol;
 
 @Data
 public class UsuarioRequestDTO {
@@ -34,8 +35,8 @@ public class UsuarioRequestDTO {
     @NotBlank(message = "La contraseña es obligatorio")
     private String password;
 
-    @NotBlank(message = "El rol es obligatorio")
-    private String rol; // ADMIN, RECEPCIONISTA
+    @NotNull(message = "El rol es obligatorio")
+    private Rol rol;
 
     private Boolean activo;
 }

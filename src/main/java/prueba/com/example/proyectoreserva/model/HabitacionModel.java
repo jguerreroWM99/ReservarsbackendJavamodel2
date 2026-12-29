@@ -3,6 +3,9 @@ package prueba.com.example.proyectoreserva.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Data
 @Entity
@@ -31,6 +34,8 @@ public class HabitacionModel {
     @Column(name = "precio_noche", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioNoche = new BigDecimal("100.00");
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
-    private String estado = "DISPONIBLE"; // DISPONIBLE, OCUPADA, LIMPIEZA, MANTENIMIENTO
+    private EstadoHabitacion estado = EstadoHabitacion.DISPONIBLE;
 }

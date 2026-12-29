@@ -1,4 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
 import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import prueba.com.example.proyectoreserva.repository.ReservaRepository;
-import java.util.Set;
+import prueba.com.example.proyectoreserva.enums.EstadoReserva;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,9 +28,6 @@ import java.util.stream.Collectors;
 public class HabitacionService {
 
     private final HabitacionRepository habitacionRepository;
-
-    private static final Set<String> ESTADOS_VALIDOS =
-            Set.of("DISPONIBLE", "OCUPADA", "LIMPIEZA", "MANTENIMIENTO");
 
     private final ReservaRepository reservaRepository;
 
@@ -41,7 +39,7 @@ public class HabitacionService {
     }
 
     public List<HabitacionResponseDTO> listarPorEstado(String estado) {
-        return habitacionRepository.findByEstado(estado.toUpperCase())
+        return habitacionRepository.findByEstado(convertirEstado(estado))
                 .stream()
                 .map(this::convertirADTO)
                 .collect(Collectors.toList());
@@ -52,7 +50,6 @@ public class HabitacionService {
         if (habitacionRepository.existsByNumero(request.getNumero())) {
             throw new BusinessException("Ya existe la habitación número " + request.getNumero());
         }
-
         HabitacionModel habitacion = new HabitacionModel();
         habitacion.setNumero(request.getNumero());
         habitacion.setTipo(request.getTipo());
@@ -60,7 +57,7 @@ public class HabitacionService {
         habitacion.setHorasBase(request.getHorasBase() != null ? request.getHorasBase() : 3);
         habitacion.setPrecioHoraAdicional(request.getPrecioHoraAdicional() != null ? request.getPrecioHoraAdicional() : new BigDecimal("10.00"));
         habitacion.setPrecioNoche(request.getPrecioNoche() != null ? request.getPrecioNoche() : new BigDecimal("100.00"));
-        habitacion.setEstado("DISPONIBLE");
+        habitacion.setEstado(EstadoHabitacion.DISPONIBLE);
 
         return convertirADTO(habitacionRepository.save(habitacion));
     }
@@ -93,7 +90,7 @@ public class HabitacionService {
     public HabitacionResponseDTO cambiarEstado(Long id, String nuevoEstado) {
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
-        aplicarCambioEstado(habitacion, nuevoEstado);
+        aplicarCambioEstado(habitacion, convertirEstado(nuevoEstado));
         return convertirADTO(habitacionRepository.save(habitacion));
     }
 
@@ -114,17 +111,19 @@ public class HabitacionService {
         Page<HabitacionModel> resultado;
 
         if (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado)) {
-            resultado = habitacionRepository.findByEstado(estado.toUpperCase(), pageable);
+            resultado = habitacionRepository.findByEstado(convertirEstado(estado), pageable);
         } else {
             resultado = habitacionRepository.findAll(pageable);
         }
 
         return PageResponseDTO.from(resultado.map(this::convertirADTO));
     }
+
     public Map<String, Long> obtenerConteoEstados() {
-        long disponibles = habitacionRepository.countByEstado("DISPONIBLE");
-        long ocupadas = habitacionRepository.countByEstado("OCUPADA");
-        long limpieza = habitacionRepository.countByEstado("LIMPIEZA");
+        long disponibles = habitacionRepository.countByEstado(EstadoHabitacion.DISPONIBLE);
+        long ocupadas = habitacionRepository.countByEstado(EstadoHabitacion.OCUPADA);
+        long limpieza = habitacionRepository.countByEstado(EstadoHabitacion.LIMPIEZA);
+        long mantenimiento = habitacionRepository.countByEstado(EstadoHabitacion.MANTENIMIENTO);
 
         long todas = habitacionRepository.count();
 
@@ -133,23 +132,27 @@ public class HabitacionService {
         conteo.put("disponibles", disponibles);
         conteo.put("ocupadas", ocupadas);
         conteo.put("limpieza", limpieza);
+        conteo.put("mantenimiento", mantenimiento);
         return conteo;
     }
-    private void aplicarCambioEstado(HabitacionModel habitacion, String estadoSolicitado) {
-        String nuevoEstado = estadoSolicitado.trim().toUpperCase();
-
-        if (!ESTADOS_VALIDOS.contains(nuevoEstado)) {
-            throw new BusinessException("Estado no válido: " + estadoSolicitado);
+    private EstadoHabitacion convertirEstado(String estado) {
+        try {
+            return EstadoHabitacion.valueOf(estado.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException("Estado no válido: " + estado);
         }
-        if (nuevoEstado.equals(habitacion.getEstado())) {
+    }
+
+    private void aplicarCambioEstado(HabitacionModel habitacion, EstadoHabitacion nuevoEstado) {
+        if (nuevoEstado == habitacion.getEstado()) {
             return;
         }
-        if ("OCUPADA".equals(nuevoEstado)) {
+        if (nuevoEstado == EstadoHabitacion.OCUPADA) {
             throw new BusinessException("Una habitación solo pasa a OCUPADA al registrar un ingreso");
         }
-        if (reservaRepository.existsByHabitacionIdAndEstado(habitacion.getId(), "EN_CURSO")) {
+        if (reservaRepository.existsByHabitacionIdAndEstado(habitacion.getId(), EstadoReserva.EN_CURSO)) {
             throw new BusinessException("La habitación tiene una estadía en curso. Finalícela primero");
         }
         habitacion.setEstado(nuevoEstado);
     }
-}
+    }

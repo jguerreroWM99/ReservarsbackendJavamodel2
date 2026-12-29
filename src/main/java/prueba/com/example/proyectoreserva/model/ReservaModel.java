@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import prueba.com.example.proyectoreserva.enums.EstadoReserva;
+import prueba.com.example.proyectoreserva.enums.MetodoPago;
+import prueba.com.example.proyectoreserva.enums.Modalidad;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Data
 @Entity
@@ -30,8 +35,10 @@ public class ReservaModel {
     @JoinColumn(name = "habitacion_id", nullable = false)
     private HabitacionModel habitacion;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
-    private String modalidad; // POR_HORAS, POR_NOCHE
+    private Modalidad modalidad;
 
     @Column(name = "cantidad_tiempo", nullable = false)
     private Integer cantidadTiempo;
@@ -54,11 +61,15 @@ public class ReservaModel {
     @Column(name = "total_pagar", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPagar;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "metodo_pago", length = 20)
-    private String metodoPago = "EFECTIVO"; // EFECTIVO, YAPE, PLIN, TARJETA
+    private MetodoPago metodoPago = MetodoPago.EFECTIVO;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
-    private String estado = "EN_CURSO"; // RESERVADA, EN_CURSO, FINALIZADA, CANCELADA
+    private EstadoReserva estado = EstadoReserva.EN_CURSO;
 
     @Column(name = "fecha_creacion", updatable = false)
     private LocalDateTime fechaCreacion;

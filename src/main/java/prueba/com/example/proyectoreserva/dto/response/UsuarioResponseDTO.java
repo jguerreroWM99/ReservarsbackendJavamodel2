@@ -1,6 +1,8 @@
 package prueba.com.example.proyectoreserva.dto.response;
 
 import lombok.Data;
+import prueba.com.example.proyectoreserva.enums.Rol;
+
 import java.time.LocalDate;
 
 @Data
@@ -13,6 +15,6 @@ public class UsuarioResponseDTO {
     private LocalDate fechaNacimiento;
     private String email;
     private String username;
-    private String rol;
+    private Rol rol;
     private Boolean activo;
 }

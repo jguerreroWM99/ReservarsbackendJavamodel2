@@ -3,6 +3,7 @@ package prueba.com.example.proyectoreserva.dto.request;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
 
 @Data
 public class HabitacionRequestDTO {
@@ -29,7 +30,5 @@ public class HabitacionRequestDTO {
     @Positive(message = "El precio por noche debe ser mayor a 0")
     private BigDecimal precioNoche;
 
-
-
-    private String estado;
+    private EstadoHabitacion estado;
 }

@@ -9,7 +9,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import prueba.com.example.proyectoreserva.enums.EstadoHabitacion;
 import prueba.com.example.proyectoreserva.model.HabitacionModel;
 import java.util.List;
 import java.util.Optional;
@@ -19,13 +19,13 @@ public interface HabitacionRepository extends JpaRepository<HabitacionModel, Lon
 
     Optional<HabitacionModel> findByNumero(String numero);
 
-    List<HabitacionModel> findByEstado(String estado);
+    List<HabitacionModel> findByEstado(EstadoHabitacion estado);
 
-    Page<HabitacionModel> findByEstado(String estado, Pageable pageable);
+    Page<HabitacionModel> findByEstado(EstadoHabitacion estado, Pageable pageable);
 
     boolean existsByNumero(String numero);
 
-    long countByEstado(String estado);
+    long countByEstado(EstadoHabitacion estado);
 
     boolean existsByNumeroAndIdNot(String numero, Long id);
 
