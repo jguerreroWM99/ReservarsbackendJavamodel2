@@ -52,9 +52,7 @@ public class ReservaService {
         UsuarioModel recepcionista = usuarioRepository.findById(request.getUsuarioRegistroId())
                 .orElseThrow(() -> new BusinessException("Usuario de recepción no válido"));
 
-        HabitacionModel habitacion = habitacionRepository.findById(request.getHabitacionId())
-                .orElseThrow(() -> new BusinessException("Habitación no encontrada"));
-
+        HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(request.getHabitacionId()).orElseThrow(() -> new BusinessException("Habitación no encontrada"));
         if (!"DISPONIBLE".equalsIgnoreCase(habitacion.getEstado())) {
             throw new BusinessException("La habitación " + habitacion.getNumero() + " no está disponible (Estado: " + habitacion.getEstado() + ")");
         }
@@ -116,6 +114,9 @@ public class ReservaService {
 
         if (!"EN_CURSO".equals(reserva.getEstado())) {
             throw new BusinessException("Solo se pueden finalizar reservas que estén EN_CURSO");
+        }
+        if (montoExtraManual != null && montoExtraManual.signum() < 0) {
+            throw new BusinessException("El monto extra no puede ser negativo");
         }
 
         LocalDateTime salidaReal = LocalDateTime.now();

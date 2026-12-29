@@ -17,6 +17,7 @@ public class ReservaRequestDTO {
     @Valid
     private ClienteRequestDTO clienteTitular;
 
+    @Valid
     private ClienteRequestDTO acompanante;
 
     @NotBlank(message = "La modalidad de estadía es obligatoria")

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import prueba.com.example.proyectoreserva.dto.request.UsuarioRequestDTO;
+import prueba.com.example.proyectoreserva.dto.request.UsuarioUpdateRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.UsuarioResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.model.UsuarioModel;
@@ -63,7 +64,8 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponseDTO actualizar(Long id, UsuarioRequestDTO request) {
+    public UsuarioResponseDTO actualizar(Long id, UsuarioUpdateRequestDTO request) {
+
         UsuarioModel usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
 

@@ -25,6 +25,7 @@ public class UsuarioRequestDTO {
     private LocalDate fechaNacimiento;
 
     @NotBlank(message = "El correo electrónico es obligatorio")
+    @Email(message = "El correo electrónico no es válido")
     private String email;
 
     @NotBlank(message = "El nombre de usuario es obligatorio")

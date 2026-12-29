@@ -4,8 +4,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import prueba.com.example.proyectoreserva.model.HabitacionModel;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import prueba.com.example.proyectoreserva.model.HabitacionModel;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +26,9 @@ public interface HabitacionRepository extends JpaRepository<HabitacionModel, Lon
     boolean existsByNumero(String numero);
 
     long countByEstado(String estado);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT h FROM HabitacionModel h WHERE h.id = :id")
+    Optional<HabitacionModel> buscarPorIdConBloqueo(@Param("id") Long id);
+
 }

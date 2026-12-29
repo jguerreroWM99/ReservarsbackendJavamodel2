@@ -19,6 +19,8 @@ public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
 
     Optional<ReservaModel> findByHabitacionIdAndEstado(Long habitacionId, String estado);
 
+    boolean existsByHabitacionIdAndEstado(Long habitacionId, String estado);
+
     List<ReservaModel> findByClienteTitularNumeroDocumento(String numeroDocumento);
 
     List<ReservaModel> findByFechaHoraEntradaBetween(LocalDateTime inicio, LocalDateTime fin);

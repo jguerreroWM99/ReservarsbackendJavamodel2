@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.UsuarioRequestDTO;
+import prueba.com.example.proyectoreserva.dto.request.UsuarioUpdateRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.UsuarioResponseDTO;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.service.UsuarioService;
@@ -37,18 +38,18 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> crear(@Valid
+    public ResponseEntity<UsuarioResponseDTO> crear(
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
-            @RequestBody UsuarioRequestDTO request) {
+            @Valid @RequestBody UsuarioRequestDTO request) {
         validarAdmin(rol);
         return new ResponseEntity<>(usuarioService.crear(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> actualizar(@Valid
+    public ResponseEntity<UsuarioResponseDTO> actualizar(
             @RequestHeader(value = "X-Rol", defaultValue = "") String rol,
             @PathVariable Long id,
-            @RequestBody UsuarioRequestDTO request) {
+            @Valid @RequestBody UsuarioUpdateRequestDTO request) {
         validarAdmin(rol);
         return ResponseEntity.ok(usuarioService.actualizar(id, request));
     }
