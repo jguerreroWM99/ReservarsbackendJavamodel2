@@ -1,6 +1,7 @@
 package prueba.com.example.proyectoreserva.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import prueba.com.example.proyectoreserva.dto.request.LoginRequestDTO;
@@ -15,12 +16,13 @@ import prueba.com.example.proyectoreserva.repository.UsuarioRepository;
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public LoginResponseDTO login(LoginRequestDTO request) {
         UsuarioModel usuario = usuarioRepository.findByUsernameAndActivoTrue(request.getUsername())
                 .orElseThrow(() -> new BusinessException("Usuario no encontrado"));
 
-        if (!usuario.getPassword().equals(request.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
             throw new BusinessException("Contraseña incorrecta");
         }
 
@@ -49,7 +51,7 @@ public class AuthService {
             throw new BusinessException("La cuenta se encuentra inactiva. Contacte al administrador");
         }
 
-        usuario.setPassword(request.getNuevaPassword());
+        usuario.setPassword(passwordEncoder.encode(request.getNuevaPassword()));
         usuarioRepository.save(usuario);
 
         return "Contraseña restablecida correctamente";

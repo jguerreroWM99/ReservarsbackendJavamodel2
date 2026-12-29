@@ -22,6 +22,6 @@ public class RestablecerPasswordRequestDTO {
     private String email;
 
     @NotBlank(message = "La nueva contraseña es obligatoria")
-    @Size(min = 3, message = "La contraseña debe tener al menos 3 caracteres")
+    @Size(min = 3, max = 50, message = "La contraseña debe tener entre 3 y 50 caracteres")
     private String nuevaPassword;
 }

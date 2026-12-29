@@ -32,6 +32,7 @@ public class UsuarioRequestDTO {
     @NotBlank(message = "El nombre de usuario es obligatorio")
     private String username;
 
+    @Size(max = 50, message = "La contraseña no puede superar los 50 caracteres")
     @NotBlank(message = "La contraseña es obligatorio")
     private String password;
 

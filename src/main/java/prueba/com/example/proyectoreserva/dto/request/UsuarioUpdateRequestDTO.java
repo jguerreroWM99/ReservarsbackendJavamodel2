@@ -31,6 +31,7 @@ public class UsuarioUpdateRequestDTO {
     @NotNull(message = "El rol es obligatorio")
     private Rol rol;
 
+    @Size(max = 50, message = "La contraseña no puede superar los 50 caracteres")
     private String password;
 
 }

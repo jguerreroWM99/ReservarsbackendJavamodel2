@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<UsuarioResponseDTO> listarTodos() {
         return usuarioRepository.findAll()
@@ -56,7 +58,7 @@ public class UsuarioService {
         usuario.setFechaNacimiento(request.getFechaNacimiento());
         usuario.setEmail(request.getEmail());
         usuario.setUsername(request.getUsername());
-        usuario.setPassword(request.getPassword());
+        usuario.setPassword(passwordEncoder.encode(request.getPassword()));
         usuario.setRol(request.getRol());
         usuario.setActivo(true);
 
@@ -84,7 +86,7 @@ public class UsuarioService {
         usuario.setRol(request.getRol());
 
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            usuario.setPassword(request.getPassword());
+            usuario.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
         return convertirADTO(usuarioRepository.save(usuario));
