@@ -2,6 +2,7 @@ package prueba.com.example.proyectoreserva.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import prueba.com.example.proyectoreserva.dto.request.ClienteRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.ClienteResponseDTO;
@@ -31,7 +32,7 @@ public class ClienteService {
 
     public ClienteResponseDTO buscarPorDocumento(String numeroDocumento) {
         ClienteModel cliente = clienteRepository.findByNumeroDocumento(numeroDocumento)
-                .orElseThrow(() -> new BusinessException("Cliente no encontrado con documento: " + numeroDocumento));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado con documento: " + numeroDocumento));
         return convertirADTO(cliente);
     }
 

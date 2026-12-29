@@ -1,5 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
-
+import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import prueba.com.example.proyectoreserva.exception.BusinessException;
@@ -22,7 +22,7 @@ public class TipoHabitacionService {
     }
     public void eliminar(Long id) {
         TipoHabitacionModel existente = repository.findById(id)
-                .orElseThrow(() -> new BusinessException("Tipo de habitación no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Tipo de habitación no encontrado"));
         repository.delete(existente);
     }
 
@@ -39,8 +39,13 @@ public class TipoHabitacionService {
 
     public TipoHabitacionModel actualizar(Long id, String nuevoNombre, boolean activo) {
         TipoHabitacionModel existente = repository.findById(id)
-                .orElseThrow(() -> new BusinessException("Tipo de habitación no encontrado"));
-        existente.setNombre(nuevoNombre.trim().toUpperCase());
+                .orElseThrow(() -> new ResourceNotFoundException("Tipo de habitación no encontrado"));
+        String nombreLimpio = nuevoNombre.trim().toUpperCase();
+        if (repository.existsByNombreIgnoreCaseAndIdNot(nombreLimpio, id)) {
+            throw new BusinessException("El tipo de habitación '" + nombreLimpio + "' ya existe");
+        }
+        existente.setNombre(nombreLimpio);
+
         existente.setActivo(activo);
         return repository.save(existente);
     }

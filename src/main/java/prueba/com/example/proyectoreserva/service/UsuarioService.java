@@ -1,5 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
-
+import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +32,7 @@ public class UsuarioService {
 
     public UsuarioResponseDTO obtenerPorId(Long id) {
         UsuarioModel usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
         return convertirADTO(usuario);
     }
 
@@ -67,7 +67,13 @@ public class UsuarioService {
     public UsuarioResponseDTO actualizar(Long id, UsuarioUpdateRequestDTO request) {
 
         UsuarioModel usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
+        if (usuarioRepository.existsByNumeroDocumentoAndIdNot(request.getNumeroDocumento(), id)) {
+            throw new BusinessException("Ya existe otro usuario con ese número de documento");
+        }
+        if (usuarioRepository.existsByEmailAndIdNot(request.getEmail(), id)) {
+        throw new BusinessException("El correo electrónico ya está registrado por otro usuario");
+    }
 
         usuario.setTipoDocumento(request.getTipoDocumento());
         usuario.setNumeroDocumento(request.getNumeroDocumento());
@@ -87,7 +93,8 @@ public class UsuarioService {
     @Transactional
     public void cambiarEstado(Long id, Boolean activo) {
         UsuarioModel usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Usuario no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " +
+                        id));
         usuario.setActivo(activo);
         usuarioRepository.save(usuario);
     }

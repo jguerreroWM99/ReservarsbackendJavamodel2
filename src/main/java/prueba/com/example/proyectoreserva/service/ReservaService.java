@@ -1,5 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
-
+import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +52,7 @@ public class ReservaService {
         UsuarioModel recepcionista = usuarioRepository.findById(request.getUsuarioRegistroId())
                 .orElseThrow(() -> new BusinessException("Usuario de recepción no válido"));
 
-        HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(request.getHabitacionId()).orElseThrow(() -> new BusinessException("Habitación no encontrada"));
+        HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(request.getHabitacionId()).orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
         if (!"DISPONIBLE".equalsIgnoreCase(habitacion.getEstado())) {
             throw new BusinessException("La habitación " + habitacion.getNumero() + " no está disponible (Estado: " + habitacion.getEstado() + ")");
         }
@@ -110,7 +110,7 @@ public class ReservaService {
     @Transactional
     public ReservaResponseDTO finalizarEstadia(Long reservaId, BigDecimal montoExtraManual) {
         ReservaModel reserva = reservaRepository.findById(reservaId)
-                .orElseThrow(() -> new BusinessException("Reserva no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Reserva no encontrada"));
 
         if (!"EN_CURSO".equals(reserva.getEstado())) {
             throw new BusinessException("Solo se pueden finalizar reservas que estén EN_CURSO");

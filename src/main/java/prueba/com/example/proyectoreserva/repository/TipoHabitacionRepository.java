@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface TipoHabitacionRepository extends JpaRepository<TipoHabitacionModel, Long> {
     List<TipoHabitacionModel> findByActivoTrue();
     Optional<TipoHabitacionModel> findByNombreIgnoreCase(String nombre);
+    boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
+
 }

@@ -1,5 +1,5 @@
 package prueba.com.example.proyectoreserva.service;
-
+import prueba.com.example.proyectoreserva.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,7 +68,12 @@ public class HabitacionService {
     @Transactional
     public HabitacionResponseDTO actualizar(Long id, HabitacionRequestDTO request) {
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(id)
-                .orElseThrow(() -> new BusinessException("Habitación no encontrada con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
+
+        if (habitacionRepository.existsByNumeroAndIdNot(request.getNumero(), id)) {
+            throw new BusinessException("Ya existe otra habitación con el número " +
+                    request.getNumero());
+        }
 
         habitacion.setNumero(request.getNumero());
         habitacion.setTipo(request.getTipo());
@@ -87,8 +92,7 @@ public class HabitacionService {
     @Transactional
     public HabitacionResponseDTO cambiarEstado(Long id, String nuevoEstado) {
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(id)
-                .orElseThrow(() -> new BusinessException("Habitación no encontrada con ID: " + id));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
         aplicarCambioEstado(habitacion, nuevoEstado);
         return convertirADTO(habitacionRepository.save(habitacion));
     }

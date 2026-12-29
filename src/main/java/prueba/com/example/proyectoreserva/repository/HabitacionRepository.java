@@ -27,6 +27,8 @@ public interface HabitacionRepository extends JpaRepository<HabitacionModel, Lon
 
     long countByEstado(String estado);
 
+    boolean existsByNumeroAndIdNot(String numero, Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT h FROM HabitacionModel h WHERE h.id = :id")
     Optional<HabitacionModel> buscarPorIdConBloqueo(@Param("id") Long id);
