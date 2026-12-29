@@ -23,6 +23,10 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import prueba.com.example.proyectoreserva.dto.request.ClienteRequestDTO;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Collectors;
 import prueba.com.example.proyectoreserva.enums.EstadoReserva;
 import prueba.com.example.proyectoreserva.enums.Modalidad;
@@ -60,11 +64,21 @@ public class ReservaService {
             throw new BusinessException("La habitación " + habitacion.getNumero() + " no está disponible (Estado: " + habitacion.getEstado() + ")");
         }
 
+        List<ClienteRequestDTO> datosAcompanantes =
+                request.getAcompanantes() != null ? request.getAcompanantes() : List.of();
+
+        Set<String> documentos = new HashSet<>();
+        documentos.add(request.getClienteTitular().getNumeroDocumento().toUpperCase());
+        for (ClienteRequestDTO datos : datosAcompanantes) {
+            if (!documentos.add(datos.getNumeroDocumento().toUpperCase())) {
+                throw new BusinessException("El documento " + datos.getNumeroDocumento() + " está repetido en la reserva");
+            }
+        }
+
         ClienteModel titular = clienteService.obtenerORegistrar(request.getClienteTitular());
-        ClienteModel acompanante = null;
-        if (request.getAcompanante() != null && request.getAcompanante().getNumeroDocumento() != null
-                && !request.getAcompanante().getNumeroDocumento().isBlank()) {
-            acompanante = clienteService.obtenerORegistrar(request.getAcompanante());
+        List<ClienteModel> acompanantes = new ArrayList<>();
+        for (ClienteRequestDTO datos : datosAcompanantes) {
+            acompanantes.add(clienteService.obtenerORegistrar(datos));
         }
 
         LocalDateTime entrada = LocalDateTime.now();
@@ -89,7 +103,7 @@ public class ReservaService {
         ReservaModel reserva = new ReservaModel();
         reserva.setUsuarioRegistro(recepcionista);
         reserva.setClienteTitular(titular);
-        reserva.setAcompanante(acompanante);
+        reserva.setAcompanantes(acompanantes);
         reserva.setHabitacion(habitacion);
         reserva.setModalidad(modalidad);
         reserva.setCantidadTiempo(tiempo);
@@ -151,7 +165,9 @@ public class ReservaService {
         dto.setTipoHabitacion(model.getHabitacion().getTipo());
         dto.setNombreRecepcionista(model.getUsuarioRegistro().getNombres() + " " + model.getUsuarioRegistro().getApellidos());
         dto.setClienteTitular(clienteService.convertirADTO(model.getClienteTitular()));
-        dto.setAcompanante(clienteService.convertirADTO(model.getAcompanante()));
+        dto.setAcompanantes(model.getAcompanantes().stream()
+                .map(clienteService::convertirADTO)
+                .collect(Collectors.toList()));
         dto.setModalidad(model.getModalidad());
         dto.setCantidadTiempo(model.getCantidadTiempo());
         dto.setFechaHoraEntrada(model.getFechaHoraEntrada());

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import prueba.com.example.proyectoreserva.enums.MetodoPago;
 import prueba.com.example.proyectoreserva.enums.Modalidad;
+import java.util.List;
 
 @Data
 public class ReservaRequestDTO {
@@ -19,8 +20,7 @@ public class ReservaRequestDTO {
     @Valid
     private ClienteRequestDTO clienteTitular;
 
-    @Valid
-    private ClienteRequestDTO acompanante;
+    private List<@Valid @NotNull(message = "Los datos del acompañante son obligatorios") ClienteRequestDTO> acompanantes;
 
     @NotNull(message = "La modalidad de estadía es obligatoria")
     private Modalidad modalidad;

@@ -22,6 +22,6 @@ public class ClienteRequestDTO {
     @Pattern(regexp = "^[0-9+\\s-]{7,15}$", message = "Teléfono inválido")
     private String telefono;
 
-    @NotBlank(message = "El correo es obligatorio")
+    @Email(message = "El correo electrónico no es válido")
     private String email;
 }

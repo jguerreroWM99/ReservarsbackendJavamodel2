@@ -3,6 +3,9 @@ package prueba.com.example.proyectoreserva.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import org.hibernate.annotations.BatchSize;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDateTime;
 import prueba.com.example.proyectoreserva.enums.EstadoReserva;
 import prueba.com.example.proyectoreserva.enums.MetodoPago;
@@ -27,9 +30,14 @@ public class ReservaModel {
     @JoinColumn(name = "cliente_titular_id", nullable = false)
     private ClienteModel clienteTitular;
 
-    @ManyToOne
-    @JoinColumn(name = "acompanante_id")
-    private ClienteModel acompanante;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @BatchSize(size = 50)
+    @JoinTable(
+            name = "reserva_acompanantes",
+            joinColumns = @JoinColumn(name = "reserva_id"),
+            inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
+    private List<ClienteModel> acompanantes = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "habitacion_id", nullable = false)
