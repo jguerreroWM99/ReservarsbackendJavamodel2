@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.UsuarioRequestDTO;
 import prueba.com.example.proyectoreserva.dto.request.UsuarioUpdateRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.UsuarioResponseDTO;
-import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.service.UsuarioService;
 import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
 import java.util.List;

@@ -8,9 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import prueba.com.example.proyectoreserva.dto.request.HabitacionRequestDTO;
 import prueba.com.example.proyectoreserva.dto.response.HabitacionResponseDTO;
 import prueba.com.example.proyectoreserva.dto.response.PageResponseDTO;
-import prueba.com.example.proyectoreserva.exception.BusinessException;
 import prueba.com.example.proyectoreserva.service.HabitacionService;
-
+import org.springframework.security.core.Authentication;
 import java.util.List;
 import java.util.Map;
 
@@ -53,14 +52,17 @@ public class HabitacionController {
     @PutMapping("/{id}")
     public ResponseEntity<HabitacionResponseDTO> actualizar(
             @PathVariable Long id,
-            @Valid @RequestBody HabitacionRequestDTO request) {
-        return ResponseEntity.ok(habitacionService.actualizar(id, request));
+            @Valid @RequestBody HabitacionRequestDTO request,
+            Authentication autenticacion) {
+        return ResponseEntity.ok(habitacionService.actualizar(id, request, autenticacion.getName()));
     }
+
 
     @PatchMapping("/{id}/estado")
     public ResponseEntity<HabitacionResponseDTO> cambiarEstado(
             @PathVariable Long id,
-            @RequestParam String estado) {
-        return ResponseEntity.ok(habitacionService.cambiarEstado(id, estado));
+            @RequestParam String estado,
+            Authentication autenticacion) {
+        return ResponseEntity.ok(habitacionService.cambiarEstado(id, estado, autenticacion.getName()));
     }
 }

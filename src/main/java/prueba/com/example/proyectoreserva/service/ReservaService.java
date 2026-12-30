@@ -39,6 +39,7 @@ public class ReservaService {
     private final HabitacionRepository habitacionRepository;
     private final UsuarioRepository usuarioRepository;
     private final ClienteService clienteService;
+    private final NotificacionService notificacionService;
 
     public List<ReservaResponseDTO> listarTodas() {
         return reservaRepository.findAll()
@@ -137,7 +138,6 @@ public class ReservaService {
         reserva.setFechaHoraSalidaReal(salidaReal);
 
         BigDecimal recargoPorTiempo = BigDecimal.ZERO;
-        // Tolerancia de 15 minutos antes de cobrar hora adicional en modalidad POR_HORAS
         if (reserva.getModalidad() == Modalidad.POR_HORAS && salidaReal.isAfter(reserva.getFechaHoraSalidaProgramada().plusMinutes(15))) {
             long minutosExcedidos = Duration.between(reserva.getFechaHoraSalidaProgramada(), salidaReal).toMinutes();
             long horasCobrables = (long) Math.ceil(minutosExcedidos / 60.0);
@@ -154,6 +154,7 @@ public class ReservaService {
         HabitacionModel habitacion = reserva.getHabitacion();
         habitacion.setEstado(EstadoHabitacion.LIMPIEZA);
         habitacionRepository.save(habitacion);
+        notificacionService.avisarPorLimpiar(habitacion);
 
         return convertirADTO(reservaRepository.save(reserva));
     }

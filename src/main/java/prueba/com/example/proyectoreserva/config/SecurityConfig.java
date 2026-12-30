@@ -46,6 +46,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/habitaciones/*/estado").hasAnyRole("ADMIN", "RECEPCIONISTA")
                         .requestMatchers("/api/habitaciones/**").hasRole("ADMIN")
                         .requestMatchers("/api/reservas/**", "/api/clientes/**").hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        .requestMatchers(HttpMethod.PATCH, "/api/limpiezas/habitaciones/*/tomar").hasRole("LIMPIEZA")
+                        .requestMatchers(HttpMethod.PATCH, "/api/limpiezas/habitaciones/*/terminar").hasAnyRole("ADMIN", "RECEPCIONISTA", "LIMPIEZA")
+                        .requestMatchers(HttpMethod.GET, "/api/limpiezas/pendientes").hasAnyRole("ADMIN", "RECEPCIONISTA", "LIMPIEZA")
+                        .requestMatchers("/api/limpiezas/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/notificaciones").hasAnyRole("ADMIN", "RECEPCIONISTA", "LIMPIEZA")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(this::autenticar))

@@ -28,8 +28,9 @@ import java.util.stream.Collectors;
 public class HabitacionService {
 
     private final HabitacionRepository habitacionRepository;
-
+    private final NotificacionService notificacionService;
     private final ReservaRepository reservaRepository;
+    private final LimpiezaService limpiezaService;
 
     public List<HabitacionResponseDTO> listarTodas() {
         return habitacionRepository.findAll()
@@ -63,7 +64,7 @@ public class HabitacionService {
     }
 
     @Transactional
-    public HabitacionResponseDTO actualizar(Long id, HabitacionRequestDTO request) {
+    public HabitacionResponseDTO actualizar(Long id, HabitacionRequestDTO request, String username) {
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
 
@@ -80,17 +81,17 @@ public class HabitacionService {
         habitacion.setPrecioNoche(request.getPrecioNoche());
 
         if (request.getEstado() != null) {
-            aplicarCambioEstado(habitacion, request.getEstado());
+            aplicarCambioEstado(habitacion, request.getEstado(), username);
         }
 
         return convertirADTO(habitacionRepository.save(habitacion));
     }
 
     @Transactional
-    public HabitacionResponseDTO cambiarEstado(Long id, String nuevoEstado) {
+    public HabitacionResponseDTO cambiarEstado(Long id, String nuevoEstado, String username) {
         HabitacionModel habitacion = habitacionRepository.buscarPorIdConBloqueo(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
-        aplicarCambioEstado(habitacion, convertirEstado(nuevoEstado));
+        aplicarCambioEstado(habitacion, convertirEstado(nuevoEstado), username);
         return convertirADTO(habitacionRepository.save(habitacion));
     }
 
@@ -143,7 +144,7 @@ public class HabitacionService {
         }
     }
 
-    private void aplicarCambioEstado(HabitacionModel habitacion, EstadoHabitacion nuevoEstado) {
+    private void aplicarCambioEstado(HabitacionModel habitacion, EstadoHabitacion nuevoEstado, String username) {
         if (nuevoEstado == habitacion.getEstado()) {
             return;
         }
@@ -153,6 +154,15 @@ public class HabitacionService {
         if (reservaRepository.existsByHabitacionIdAndEstado(habitacion.getId(), EstadoReserva.EN_CURSO)) {
             throw new BusinessException("La habitación tiene una estadía en curso. Finalícela primero");
         }
+        if (habitacion.getEstado() == EstadoHabitacion.MANTENIMIENTO && nuevoEstado != EstadoHabitacion.LIMPIEZA) {
+            throw new BusinessException("Después de mantenimiento la habitación debe pasar a LIMPIEZA");
+        }
+        if (habitacion.getEstado() == EstadoHabitacion.LIMPIEZA) {
+            limpiezaService.registrarSalida(habitacion, nuevoEstado, username);
+        }
         habitacion.setEstado(nuevoEstado);
+        if (nuevoEstado == EstadoHabitacion.LIMPIEZA) {
+            notificacionService.avisarPorLimpiar(habitacion);
+        }
     }
-    }
+}

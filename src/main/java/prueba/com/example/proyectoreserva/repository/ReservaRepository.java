@@ -23,6 +23,8 @@ public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
 
     List<ReservaModel> findByClienteTitularNumeroDocumento(String numeroDocumento);
 
+    List<ReservaModel> findByEstadoAndFechaHoraSalidaProgramadaLessThanEqual(EstadoReserva estado, LocalDateTime limite);
+
     List<ReservaModel> findByFechaHoraEntradaBetween(LocalDateTime inicio, LocalDateTime fin);
 
     @Query("""
